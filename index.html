@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>창틀 · 창이 곧 방인 게임</title>
+<meta name="description" content="브라우저 창을 옮기고 늘리고 줄여서 노는 게임. 창 안에 사는 콩을 문까지 데려다주세요.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="hud">
+  <div class="l"><b id="hstage"></b> <span id="hkeys"></span> <span id="hsize"></span></div>
+  <div class="r">
+    <button id="bhint" title="도움말">?</button>
+    <button id="bmap" title="지도 (M)">지도</button>
+    <button id="bsound" title="소리">소리 켬</button>
+    <button id="bretry" title="다시 (R)">다시</button>
+    <button id="bmenu" title="처음 화면 (Esc)">처음</button>
+  </div>
+</div>
+<div id="toast"></div>
+
+<div id="big" class="ov">
+  <div class="card">
+    <h2>창이 너무 커요</h2>
+    <p>콩의 방은 화면의 60%까지만 될 수 있어요. 창을 줄여 주세요.</p>
+    <p class="mono" id="bigsize"></p>
+    <p class="dim">창이 화면을 꽉 채우고 있으면, 창 제목 줄을 두 번 눌러 최대화를 풀어 주세요.</p>
+    <button id="bigvirt" class="ghost">가상 창으로 하기</button>
+  </div>
+</div>
+
+<div id="clear" class="ov">
+  <div class="card">
+    <h2 id="ctitle"></h2>
+    <p id="ctext"></p>
+    <div class="row"><button id="cnext" class="main">다음 방</button><button id="cagain" class="ghost">다시</button></div>
+  </div>
+</div>
+
+<div id="title">
+  <main>
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 120 96" width="120" height="96">
+        <rect x="6" y="8" width="108" height="80" rx="8" fill="#ece6da"/>
+        <circle cx="18" cy="18" r="3.4" fill="#f07a6a"/><circle cx="29" cy="18" r="3.4" fill="#f2c14e"/><circle cx="40" cy="18" r="3.4" fill="#7cc76f"/>
+        <rect x="10" y="27" width="100" height="57" rx="3" fill="#bfe3ff"/>
+        <path d="M10 70 Q35 58 60 66 T110 62 V84 H10Z" fill="#86c08a"/>
+        <rect x="76" y="44" width="22" height="5" rx="2" fill="#b9824f"/>
+        <path d="M80 44 V34 a7 7 0 0 1 14 0 V44Z" fill="#ffc86b" stroke="#6b3f26" stroke-width="2.5"/>
+        <ellipse cx="40" cy="70" rx="10" ry="9" fill="#a6d96a" stroke="#4f7d30" stroke-width="2"/>
+        <circle cx="37" cy="68" r="1.6" fill="#2c3a1c"/><circle cx="44" cy="68" r="1.6" fill="#2c3a1c"/>
+        <path d="M40 61 q1 -4 2 -5" stroke="#4f7d30" stroke-width="1.6" fill="none"/><ellipse cx="45" cy="56" rx="3.4" ry="1.8" fill="#6fbf3a"/>
+      </svg>
+    </div>
+    <h1>창틀</h1>
+    <p class="sub">창을 움직이면 방이 움직여요</p>
+    <ul class="how">
+      <li>브라우저 창 하나가 곧 콩의 방이에요. 콩은 창 밖으로 못 나가요.</li>
+      <li>그림은 화면에 붙어 있고, 창은 그걸 들여다보는 구멍이에요. 창을 옮기면 다른 곳이 보여요.</li>
+      <li>창 바닥은 콩의 땅, 창 벽에 부딪히면 콩이 돌아서요. 창을 끌고 늘리고 줄여서 콩을 문까지 데려다주세요.</li>
+    </ul>
+
+    <div id="stages"></div>
+
+    <div class="btns">
+      <button id="mpopup" class="main">작은 창으로 시작</button>
+      <button id="mhere" class="ghost">지금 이 창에서 시작</button>
+      <button id="mvirt" class="ghost">가상 창으로 시작</button>
+    </div>
+    <p id="mmsg" class="msg"></p>
+    <p id="mreal" class="note">진짜 창으로 할 때는 PC의 크롬, 엣지, 파이어폭스에서 브라우저 확대를 100%로 두세요. 창은 화면의 60%보다 작아야 해요.</p>
+    <p id="mnote-frame" class="note">지금은 다른 페이지 안에 들어 있어서 진짜 창의 위치를 읽을 수 없어요. 가상 창으로 해 주세요. 진짜 창 모드는 게임 주소를 브라우저에서 직접 열면 돼요.</p>
+    <p id="mnote-phone" class="note">폰에서는 창을 옮길 수 없어서 가상 창으로 해요. 창을 손가락으로 끌면 옮겨지고, 가장자리를 끌면 크기가 바뀌어요.</p>
+    <p class="note dim">가상 창: 창 안을 끌면 옮기기, 가장자리를 끌면 크기 바꾸기. 키보드로는 방향키로 옮기고 Shift와 방향키로 크기를 바꿔요.<br>R 다시 · M 지도 · Esc 처음 화면</p>
+    <button id="mreset" class="tiny">기록 지우기</button>
+  </main>
+</div>
+
+<script src="assets/stages.js"></script>
+<script src="assets/game.js"></script>
+</body>
+</html>
